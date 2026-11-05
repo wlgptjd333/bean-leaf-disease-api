@@ -1,0 +1,26 @@
+user1@wsl:~/bean-leaf-disease-api$ cat reports/evidence/t10_t16_worker_stopped.txt | cut -c1-170
+# T-10 / T-16  Worker 정지 상태 접수 (2026-11-04 12:51:52 +0900)
+Celery Worker 터미널에서 Ctrl+C로 정지함
+$ pgrep -fa 'celery -A ai.celery_app'
+(실행 중인 worker 없음)
+$ curl -F image=@dataset/val/healthy/healthy_val.17.jpg /api/async/classify/
+{"job_id":12,"status":"queued","check_url":"/api/async/jobs/12/"}  HTTP 202
+$ curl -F image=@dataset/val/bean_rust/bean_rust_val.17.jpg /api/async/classify/
+{"job_id":13,"status":"queued","check_url":"/api/async/jobs/13/"}  HTTP 202
+$ (5초 뒤) GET /api/async/jobs/12/ , /13/
+{"job_id":12,"status":"queued","model_id":"artifacts/beans_resnet18_full","top1":null,"all":null,"inference_ms":null,"cache_hit":null,"error_message":null}
+{"job_id":13,"status":"queued","model_id":"artifacts/beans_resnet18_full","top1":null,"all":null,"inference_ms":null,"cache_hit":null,"error_message":null}
+$ redis-cli -n 2 llen celery   (브로커 대기열)
+2
+# T-16 준비: job 13의 업로드 파일 media/jobs/b528697156b844a68d178d06949171db.bin 를 Worker 재시작 전에 삭제 (파일 유실 상황 재현)
+removed 'media/jobs/b528697156b844a68d178d06949171db.bin'
+$ (Worker 재시작 후, 약 2초) GET /api/async/jobs/12/
+{"job_id":12,"status":"done","model_id":"artifacts/beans_resnet18_full","top1":{"label":"healthy","score":0.9998266100883484},"all":[{"label":"healthy","score":0.99982661
+$ GET /api/async/jobs/13/
+{"job_id":13,"status":"failed","model_id":"artifacts/beans_resnet18_full","top1":null,"all":null,"inference_ms":null,"cache_hit":null,"error_message":"FileNotFoundError: 
+$ redis-cli -n 2 llen celery
+0
+$ worker 로그 중 job 12·13
+[2026-11-04 12:53:35,351: INFO/MainProcess] Task ai.classify_job[176a2c18-be03-4ea8-876f-ca033f2158fb] succeeded in 2.8586726220000855s: {'job_id': 12, 'status': 'done'}
+[2026-11-04 12:53:35,363: ERROR/MainProcess] Task ai.classify_job[9c5855ea-410e-45d1-9e45-9b7b61bab0a3] raised unexpected: FileNotFoundError(2, 'No such file or directory
+FileNotFoundError: [Errno 2] No such file or directory: '/home/user1/bean-leaf-disease-api/media/jobs/b528697156b844a68d178d06949171db.bin'

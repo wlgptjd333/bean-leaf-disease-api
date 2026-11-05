@@ -1,0 +1,11 @@
+user1@wsl:~/bean-leaf-disease-api$ cat reports/evidence/train_log_head_only.txt | grep -v "slow image" | tail -25
+(.venv) user1@DESKTOP-761SQI1:~/bean-leaf-disease-api$ python -m training.finetune --data dataset --output artifacts/beans_resnet18 --epochs 3 --batch-size 8 --freeze-backbone
+클래스: ['angular_leaf_spot', 'bean_rust', 'healthy'] / Train: 1034, Val: 133
+Some weights of ResNetForImageClassification were not initialized from the model checkpoint at microsoft/resnet-18 and are newly initialized because the shapes did not match:
+- classifier.1.bias: found shape torch.Size([1000]) in the checkpoint and torch.Size([3]) in the model instantiated
+- classifier.1.weight: found shape torch.Size([1000, 512]) in the checkpoint and torch.Size([3, 512]) in the model instantiated
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+{'epoch': 1, 'loss': 0.9924, 'val_accuracy': 0.6617}
+{'epoch': 2, 'loss': 0.8108, 'val_accuracy': 0.7669}
+{'epoch': 3, 'loss': 0.7078, 'val_accuracy': 0.7669}
+저장 완료: artifacts/beans_resnet18 / best val accuracy=0.7669

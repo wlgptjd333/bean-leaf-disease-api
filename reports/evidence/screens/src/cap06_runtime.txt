@@ -1,0 +1,10 @@
+user1@wsl:~/bean-leaf-disease-api$ docker compose ps --format "table {{.Name}}\t{{.Image}}\t{{.Status}}"
+NAME                                IMAGE                STATUS
+bean-leaf-disease-api-postgres-1   postgres:17-alpine   Up 10 minutes (healthy)
+bean-leaf-disease-api-redis-1      redis:7.4-alpine     Up 10 minutes (healthy)
+user1@wsl:~/bean-leaf-disease-api$ ps -eo pid,args | grep -E '[u]vicorn main:app|[c]elery -A ai.celery_app' | grep -v tee | cut -c1-150
+   4242 /home/user1/bean-leaf-disease-api/.venv/bin/python /home/user1/bean-leaf-disease-api/.venv/bin/celery -A ai.celery_app:celery_app worker --l
+   4275 /home/user1/bean-leaf-disease-api/.venv/bin/python /home/user1/bean-leaf-disease-api/.venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000
+user1@wsl:~/bean-leaf-disease-api$ docker compose exec -T redis redis-cli ping; curl -s http://127.0.0.1:8000/health; echo
+PONG
+{"status":"ok"}

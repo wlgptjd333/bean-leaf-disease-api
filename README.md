@@ -251,7 +251,8 @@ flowchart TB
 | Python 프로세스 | FastAPI(uvicorn), Celery Worker — `.venv`에서 각각 별도 터미널 |
 
 ```bash
-cd ~/bean-leaf-disease-api
+git clone https://github.com/wlgptjd333/bean-leaf-disease-api.git
+cd bean-leaf-disease-api
 uv venv --python 3.11 .venv          # 또는 python3.11 -m venv .venv
 source .venv/bin/activate
 uv pip install -r requirements.txt   # 규칙 실험은 requirements-analysis.txt(OpenCV)도

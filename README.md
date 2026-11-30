@@ -4,8 +4,7 @@
 
 **ResNet-18 Fine-tuning · FastAPI 동기 API · Celery 비동기 작업 · Redis · PostgreSQL**
 
-콩잎 사진 한 장을 **각진잎반점병 · 녹병 · 정상** 중 하나로 판정하는 서비스입니다.<br/>
-교과 9 평가과제
+콩잎 사진 한 장을 **각진잎반점병 · 녹병 · 정상** 중 하나로 판정하는 서비스입니다.
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-ResNet--18-EE4C2C?logo=pytorch&logoColor=white)
@@ -130,7 +129,7 @@ flowchart TB
 
 <sub>병든 잎을 정상으로 놓친 경우 11장 → 1장. Test에서 E2가 틀린 3장은 모두 녹병 (초기의 작고 옅은 반점)</sub>
 
-### 교과 9 OpenCV 규칙 결합 실험
+### OpenCV 규칙 결합 실험
 
 | 실험 | 방법 | 결과 |
 |---|---|---|

@@ -69,8 +69,8 @@ flowchart TB
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="reports/evidence/ui_sync_miss.png" alt="동기 분류 화면"/><br/><sub>동기 화면 — 결과 즉시, <code>cache_hit: false</code></sub></td>
-<td width="50%" align="center"><img src="reports/evidence/ui_async_done.png" alt="비동기 분류 화면"/><br/><sub>비동기 화면 — 202 접수 후 <code>done</code></sub></td>
+<td width="50%" align="center"><img src="reports/figures/ui_sync.png" alt="동기 분류 화면"/><br/><sub>동기 화면 — 결과 즉시, <code>cache_hit: false</code></sub></td>
+<td width="50%" align="center"><img src="reports/figures/ui_async.png" alt="비동기 분류 화면"/><br/><sub>비동기 화면 — 202 접수 후 <code>done</code></sub></td>
 </tr>
 </table>
 

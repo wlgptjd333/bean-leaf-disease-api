@@ -1,34 +1,24 @@
-<div align="center">
+# 콩잎 질병 분류
 
-# 🌱 콩잎 질병 분류 Vision AI 서비스
+콩잎 사진을 **각진잎반점병 · 녹병 · 정상**으로 나누는 ResNet-18 모델을 개선하고, 동기 · 비동기 서빙을 측정해 비교한 프로젝트입니다.
 
-**ResNet-18 Fine-tuning · FastAPI 동기 API · Celery 비동기 작업 · Redis · PostgreSQL**
+![PyTorch](https://img.shields.io/badge/PyTorch-ResNet--18-555?style=flat-square&logo=pytorch&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-555?style=flat-square&logo=fastapi&logoColor=white)
+![Celery](https://img.shields.io/badge/Celery-555?style=flat-square&logo=celery&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-555?style=flat-square&logo=redis&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-555?style=flat-square&logo=postgresql&logoColor=white)
 
-콩잎 사진 한 장을 **각진잎반점병 · 녹병 · 정상** 중 하나로 판정하는 서비스입니다.
+| 71.9% → 97.7% | 64.4% → 95.6% | 22 ms | 18 / 18 |
+|:---:|:---:|:---:|:---:|
+| Test 정확도 (128장) | 녹병 재현율 (Validation) | 동기 응답 (캐시 HIT 1.4 ms) | 실환경 기능 테스트 |
 
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-ResNet--18-EE4C2C?logo=pytorch&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-sync%20API-009688?logo=fastapi&logoColor=white)
-![Celery](https://img.shields.io/badge/Celery-async%20worker-37814A?logo=celery&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-cache%20·%20queue-DC382D?logo=redis&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-image__jobs-4169E1?logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+[모델과 서비스](#모델과-서비스) · [모델 개선](#모델-개선) · [서빙 측정](#서빙-측정) · [검증과 한계](#검증과-한계) · [문서](#문서) · [실행](#실행)
 
-<br/>
-
-| 🎯 Test 정확도 | 📈 개선 폭 | 🦠 녹병 재현율 (Val) | ⚡ 동기 응답 | ✅ 기능 테스트 |
-|:---:|:---:|:---:|:---:|:---:|
-| **71.9% → 97.7%**<br/><sub>92 → 125 / 128장</sub> | **+25.8%p**<br/><sub>헤드만(E0) → 전체 Fine-tuning(E2)</sub> | **64.4% → 95.6%**<br/><sub>29 → 43 / 45장</sub> | **22 ms**<br/><sub>캐시 HIT 1.4 ms</sub> | **18 / 18**<br/><sub>실환경 PASS</sub> |
-
-</div>
-
-<br/>
-
-**발표 흐름** &nbsp;·&nbsp; [① 무엇을 만들었나](#-무엇을-만들었나) → [② 성능과 개선](#-성능과-개선) → [③ 서비스 성능](#-서비스-성능) → [④ 검증과 한계](#-검증과-한계) → [📂 산출물](#-산출물-8종)
+<sub>API와 화면은 제공된 스타터 코드를 그대로 썼습니다. 직접 한 일은 학습 실험과 평가, 규칙 결합 실험, 성능 측정, 장애 시험입니다. 파일별 구분은 <a href="#코드-출처">코드 출처</a>에 있습니다.</sub>
 
 ---
 
-## ① 무엇을 만들었나
+## 모델과 서비스
 
 ### 모델 — 사전학습 ResNet-18의 출력층만 3클래스로 교체
 
@@ -36,7 +26,7 @@ ImageNet(약 128만 장, 1,000클래스)으로 학습된 [`microsoft/resnet-18`]
 
 ```mermaid
 flowchart LR
-    A["🖼️ 콩잎 사진<br/>224×224×3"] --> B["백본 (Backbone)<br/>합성곱 층 · ImageNet 사전학습<br/>11,176,512 params"]
+    A["콩잎 사진<br/>224×224×3"] --> B["백본 (Backbone)<br/>합성곱 층 · ImageNet 사전학습<br/>11,176,512 params"]
     B --> C["특징 벡터<br/>512차원"]
     C --> D["헤드 (Head)<br/>Linear 512→3 · 새로 초기화<br/>1,539 params"]
     D --> E["softmax<br/>반점병 · 녹병 · 정상"]
@@ -53,14 +43,14 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    B["🌐 브라우저"] -->|"POST /api/sync/classify/<br/>결과까지 대기 (200)"| F
+    B["브라우저"] -->|"POST /api/sync/classify/<br/>결과까지 대기 (200)"| F
     B -->|"POST /api/async/classify/<br/>접수만 (202 + job_id)"| F
     subgraph HOST["WSL2 · .venv"]
       F["FastAPI<br/>(uvicorn)"]
       W["Celery Worker"]
       M["ResNet-18 (E2)"]
     end
-    subgraph D["🐳 Docker Compose"]
+    subgraph D["Docker Compose"]
       R[("Redis<br/>DB1 캐시 · DB2 큐 · DB3 결과")]
       P[("PostgreSQL<br/>image_jobs")]
     end
@@ -86,16 +76,16 @@ flowchart TB
 
 ---
 
-## ② 성능과 개선
+## 모델 개선
 
 > [!IMPORTANT]
-> 제공 코드는 고치지 않고 **실행 옵션만** 바꿨습니다. 모델은 **Validation으로만** 골랐고, 선정 기록을 커밋한 뒤 Test를 한 번 봤습니다 (`reports/data/test_runs.log`).
+> 스타터 코드는 고치지 않고 **실행 옵션만** 바꿨습니다. 모델은 **Validation으로만** 골랐고, 선정 기록을 커밋한 뒤 Test를 한 번 봤습니다 (`reports/data/test_runs.log`).
 
 | 실험 | 학습 범위 | 설정 | 저장된 Epoch | Val 정확도 | Test 정확도 |
 |---|---|---|:---:|:---:|:---:|
-| **E0** 기준선 (필수) | 헤드만 (백본 동결) | 3 Epoch, lr 2e-4 | 2 / 3 | 0.7669 | 0.7188 |
+| **E0** 기준선 | 헤드만 (백본 동결) | 3 Epoch, lr 2e-4 | 2 / 3 | 0.7669 | 0.7188 |
 | **E1** | 헤드만 (백본 동결) | 10 Epoch, lr 2e-4 | 8 / 10 | 0.8947 | — |
-| **E2** ✅ 최종 | **백본 + 헤드 전체** | 5 Epoch, lr **5e-5** | 4 / 5 | **0.9850** | **0.9766** |
+| **E2** 최종 | **백본 + 헤드 전체** | 5 Epoch, lr **5e-5** | 4 / 5 | **0.9850** | **0.9766** |
 
 <details>
 <summary>Epoch별 Validation 정확도 (Train Loss)</summary>
@@ -133,15 +123,15 @@ flowchart TB
 
 | 실험 | 방법 | 결과 |
 |---|---|---|
-| HSV 병반 면적비 | 초록 범위 밖 픽셀 비율, 기준 = Train 정상 잎 상위 5% (0.1006) | ❌ 병든 잎 중 4.8%만 기준을 넘음 — 구분 안 됨 (음성 결과) |
-| **확신도 보류 규칙** | E2 점수 **< 0.9** 이면 "사람 확인 필요" | ✅ Test **14.1% 보류**, 오답 3장 중 2장 걸러냄, 나머지 **99.1%** 정확 |
+| HSV 병반 면적비 | 초록 범위 밖 픽셀 비율, 기준 = Train 정상 잎 상위 5% (0.1006) | 병든 잎 중 4.8%만 기준을 넘음 — 구분 안 됨 (음성 결과) |
+| **확신도 보류 규칙** | E2 점수 **< 0.9** 이면 "사람 확인 필요" | Test **14.1% 보류**, 오답 3장 중 2장 걸러냄, 나머지 **99.1%** 정확 |
 
 > [!NOTE]
-> 보류 규칙은 라벨을 바꾸지 않고 확인할 사진만 표시합니다. 모델 정확도(0.9766)와 규칙 성능을 따로 보고했으며, 서비스 API에는 넣지 않았습니다 (미구현 제안: `review_required` 필드, Grad-CAM, ROI 분할 — [산출물 8](reports/08_최종기술보고서.md)).
+> 보류 규칙은 라벨을 바꾸지 않고 확인할 사진만 표시합니다. 모델 정확도(0.9766)와 규칙 성능을 따로 보고했으며, 서비스 API에는 넣지 않았습니다 (미구현 제안: `review_required` 필드, Grad-CAM, ROI 분할 — [기술보고서](reports/08_최종기술보고서.md)).
 
 ---
 
-## ③ 서비스 성능
+## 서빙 측정
 
 같은 Validation 사진으로 조건마다 5회 측정한 **중앙값** (E2 모델, CPU 추론)
 
@@ -167,9 +157,9 @@ flowchart TB
 
 ---
 
-## ④ 검증과 한계
+## 검증과 한계
 
-**실환경 기능 테스트 18개 PASS** — [산출물 7](reports/07_기능테스트_오류분석.md)
+**실환경 기능 테스트 18개 PASS** — [기능 테스트](reports/07_기능테스트_오류분석.md)
 
 | 상황 | 동작 |
 |---|---|
@@ -183,7 +173,7 @@ flowchart TB
 - Test 128장 — 1장이 0.78%p
 - Worker 수를 늘린 부하 시험은 하지 않음
 
-**개선점 (미구현 — 제공 코드는 수정하지 않는 조건이라 제안만)**
+**개선점 (미구현, 스타터 코드를 바꾸지 않아 제안만)**
 
 | 개선점 | 지금 | 바꾸면 |
 |---|---|---|
@@ -201,7 +191,7 @@ flowchart TB
 ```
 
 <details>
-<summary><b>📸 실행 캡처 23장 보기</b></summary>
+<summary><b>실행 캡처</b></summary>
 <br/>
 
 | | |
@@ -217,7 +207,7 @@ flowchart TB
 
 ---
 
-## 📂 산출물 8종
+## 문서
 
 | # | 문서 | 내용 |
 |:---:|---|---|
@@ -232,12 +222,12 @@ flowchart TB
 
 <sub>증빙 `reports/evidence/` · 도표 `reports/figures/` · 측정 원본 `reports/data/`</sub>
 
-**🎤 발표** · [3분 발표 메모](presentation/발표_3분_질의응답.md)
-
 ---
 
+## 실행
+
 <details>
-<summary><b>🛠️ 실행 방법 (환경 · 데이터 · 학습 · 구동)</b></summary>
+<summary><b>환경 · 데이터 · 학습 · 구동</b></summary>
 
 ### 환경
 
@@ -301,7 +291,7 @@ uvicorn main:app --host 127.0.0.1 --port 8000
 | http://127.0.0.1:8000/vision/async/ | 비동기 분류 화면 |
 | http://127.0.0.1:8000/docs | Swagger API 문서 |
 
-- `compose.yaml`의 `web`·`worker`·`trainer`(제공 문서 02 방식)로 전부 Docker 실행한 기록: [docker_mode_02](reports/evidence/docker_mode_02/)
+- `compose.yaml`의 `web`·`worker`·`trainer`로 전부 Docker에서 실행한 기록: [docker_mode_02](reports/evidence/docker_mode_02/)
 - 모델 경로를 바꾸면 FastAPI와 Worker를 모두 재시작. `docker compose down -v`는 DB·Redis 볼륨을 지우므로 쓰지 않음
 - 모의 테스트: `python -m pytest -q tests/test_api.py` (가짜 모델·SQLite)
 
@@ -316,10 +306,10 @@ uvicorn main:app --host 127.0.0.1 --port 8000
 | `capture_ui.py` | 헤드리스 Chrome으로 화면 업로드·캡처 |
 | `collect_screens.sh` · `render_screens.py` | 터미널 실행 결과 캡처 이미지 생성 |
 
-### 코드 출처 · Git 제외
-
-`ai/`, `training/finetune.py`, `templates/`, `static/`, `main.py`, `tests/test_api.py`, `requirements.txt`, `compose.yaml`, `Dockerfile`, `.env.example`, `.gitignore`는 **제공받은 시작 코드 그대로**입니다 (`.gitignore`에 `beans_source/`만 추가). 이 저장소에서 추가한 것: `training/evaluate.py`, `scripts/`, `reports/`, `requirements-analysis.txt`.
-
-Git 제외: `.venv/`, `.env`, `dataset/`, `beans_source/`, `artifacts/` 모델, `media/jobs/` 업로드 파일. `compose.yaml`의 DB 비밀번호는 로컬 실습용 기본값입니다.
-
 </details>
+
+## 코드 출처
+
+`ai/`, `training/finetune.py`, `templates/`, `static/`, `main.py`, `tests/test_api.py`, `requirements.txt`, `compose.yaml`, `Dockerfile`, `.env.example`, `.gitignore`는 **제공된 스타터 코드 그대로**입니다 (`.gitignore`에 `beans_source/`만 추가). 이 저장소에서 추가한 것: `training/evaluate.py`, `scripts/`, `reports/`, `requirements-analysis.txt`.
+
+Git 제외: `.venv/`, `.env`, `dataset/`, `beans_source/`, `artifacts/` 모델, `media/jobs/` 업로드 파일. `compose.yaml`의 DB 비밀번호는 로컬 전용 기본값입니다.

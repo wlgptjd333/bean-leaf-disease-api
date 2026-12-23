@@ -1,4 +1,4 @@
-"""학습된 모델을 Val 또는 Test 폴더로 평가한다 (제공 코드 외 추가 파일).
+"""학습된 모델을 Val 또는 Test 폴더로 평가한다 (스타터 코드 외 추가 파일).
 
 예:
   python -m training.evaluate --model artifacts/beans_resnet18 --split val

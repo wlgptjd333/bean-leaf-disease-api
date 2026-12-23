@@ -1,4 +1,4 @@
-"""beans 데이터를 받아 원본은 beans_source/에 보존하고, 제공 코드용 dataset/에 배치한다. (제공 코드 아님 — 추가 스크립트)
+"""beans 데이터를 받아 원본은 beans_source/에 보존하고, 스타터 코드용 dataset/에 배치한다. (스타터 코드 아님 — 추가 스크립트)
 
 사용 (프로젝트 루트에서):
   python scripts/prepare_data.py --download     # Hugging Face에서 zip 3개를 받아서 배치

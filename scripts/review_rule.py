@@ -1,6 +1,6 @@
-"""CNN 점수 + OpenCV HSV 병반 후보 면적비로 '확인 필요(review_required)'를 표시하는 규칙 실험 (제공 코드 외 추가 파일).
+"""CNN 점수 + OpenCV HSV 병반 후보 면적비로 '확인 필요(review_required)'를 표시하는 규칙 실험 (스타터 코드 외 추가 파일).
 
-평가 가이드 6-2·6-3의 'CNN + Rule' 실험. 모델 라벨은 바꾸지 않고 보류 플래그만 붙인다.
+'CNN + Rule' 실험. 모델 라벨은 바꾸지 않고 보류 플래그만 붙인다.
 
   python scripts/review_rule.py features --model artifacts/beans_resnet18_full --split train
   python scripts/review_rule.py features --model artifacts/beans_resnet18_full --split val

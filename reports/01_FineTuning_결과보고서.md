@@ -1,4 +1,4 @@
-# 산출물 1. Fine-tuning 결과보고서
+# Fine-tuning 결과보고서
 
 - 평가 대상: 콩잎 질병 이미지 3클래스 분류
 - 기준 모델: microsoft/resnet-18
@@ -6,7 +6,7 @@
 - 입력 데이터: `dataset/train`, `dataset/val` / 최종 보관: `dataset/test` (학습·모델 선택에 사용하지 않음)
 - 모델 저장 위치: `artifacts/beans_resnet18/`
 - 학습 환경: 프로젝트 전용 `.venv` (Python 3.11.17, torch 2.15.0+cu132, transformers 4.57.6), GPU RTX 3060
-- 실험 상태: Head-only 학습(필수) + 개선 실험 E1·E2 + 최종 모델 Test 1회 평가 완료 (2026-11-04)
+- 실험 상태: Head-only 학습 + 개선 실험 E1·E2 + 최종 모델 Test 1회 평가 완료 (2026-11-04)
 
 ## 1. 데이터 구성
 
@@ -42,10 +42,10 @@ ca67b15d960d1e2fd9d23fd8498ce86818ead90755c630a43baf19ec4af09312  test.zip
 | base_model | microsoft/resnet-18 |
 | epochs | 3 |
 | batch_size | 8 |
-| learning_rate | 0.0002 (제공 코드 기본값) |
+| learning_rate | 0.0002 (스타터 코드 기본값) |
 | freeze_backbone | True — `classifier.`로 시작하는 파라미터만 학습 |
 | output | artifacts/beans_resnet18 |
-| seed | 42 (제공 코드) |
+| seed | 42 (스타터 코드) |
 | 장치 | GPU (CUDA 자동 사용) |
 
 ```bash
@@ -64,16 +64,16 @@ python -m training.finetune --data dataset --output artifacts/beans_resnet18 --e
 | 3 | 0.7078 | 0.7669 |
 
 - Best Validation Accuracy: **0.7669** (133장 중 102장)
-- 저장된 모델: **Epoch 2** 가중치 — 제공 코드는 `acc > best_acc`일 때만 저장, 같은 값인 Epoch 3은 저장 안 함
+- 저장된 모델: **Epoch 2** 가중치 — 스타터 코드는 `acc > best_acc`일 때만 저장, 같은 값인 Epoch 3은 저장 안 함
 - Train Loss가 3 Epoch 내내 감소 → 아직 수렴 전 (E1에서 10 Epoch로 확인, §6)
-- Test Accuracy: 0.7188 — 제공 코드에는 Test 평가가 없어 추가 스크립트로 최종 모델 선정 뒤 1회 측정 (§6-1)
+- Test Accuracy: 0.7188 — 스타터 코드에는 Test 평가가 없어 추가 스크립트로 최종 모델 선정 뒤 1회 측정 (§6-1)
 - 증빙: [학습 로그](evidence/train_log_head_only.txt), [training_report.json 사본](data/training_report_head_only.json), [환경·모델 폴더](evidence/train_env_and_model.txt)
 
-**재현성 확인:** 같은 명령을 다른 Python 환경(수업용 가상환경)에서 먼저 실행했던 모델과, 프로젝트 전용 `.venv`에서 다시 학습한 모델의 `model.safetensors` SHA-256이 같다(`c4ba88e1…`, 가중치 차이 0.0). seed 42 고정과 같은 패키지 버전 덕분이다. 이 보고서의 모든 수치는 `.venv`에서 다시 만든 것이다 ([E-04](07_기능테스트_오류분석.md)).
+**재현성 확인:** 같은 명령을 다른 Python 환경(다른 프로젝트의 가상환경)에서 먼저 실행했던 모델과, 프로젝트 전용 `.venv`에서 다시 학습한 모델의 `model.safetensors` SHA-256이 같다(`c4ba88e1…`, 가중치 차이 0.0). seed 42 고정과 같은 패키지 버전 덕분이다. 이 보고서의 모든 수치는 `.venv`에서 다시 만든 것이다 ([E-04](07_기능테스트_오류분석.md)).
 
 ### 3-1. Validation 세부 평가 (추가 스크립트 `training/evaluate.py`)
 
-제공 코드는 정확도만 출력하므로, `finetune.py`의 데이터 읽기·전처리(`FolderImages`)를 그대로 쓰는 평가 스크립트를 **새 파일로 추가**했다.
+스타터 코드는 정확도만 출력하므로, `finetune.py`의 데이터 읽기·전처리(`FolderImages`)를 그대로 쓰는 평가 스크립트를 **새 파일로 추가**했다.
 
 ```bash
 python -m training.evaluate --model artifacts/beans_resnet18 --split val
@@ -138,15 +138,15 @@ python -m training.evaluate --model artifacts/beans_resnet18 --split val
 
 12장 중 12장 일치 — 동작 확인용 표본이며 정확도 지표가 아님. 증빙 [api_responses.json](evidence/api_responses.json)
 
-> **Test 사용 기록:** 처음 02 방식(전부 Docker)으로 측정할 때 Test 이미지 15장을 시연·측정에 썼고 예측 결과를 봤다(모델·설정 선택에는 쓰지 않음). 이후 시연·측정은 모두 Validation 이미지로 바꿨다 ([E-05](07_기능테스트_오류분석.md)). 기록: [docker_mode_02/api_responses.json](evidence/docker_mode_02/api_responses.json)
+> **Test 사용 기록:** 처음 전체 Docker 방식으로 측정할 때 Test 이미지 15장을 시연·측정에 썼고 예측 결과를 봤다(모델·설정 선택에는 쓰지 않음). 이후 시연·측정은 모두 Validation 이미지로 바꿨다 ([E-05](07_기능테스트_오류분석.md)). 기록: [docker_mode_02/api_responses.json](evidence/docker_mode_02/api_responses.json)
 
-## 6. 개선 실험 (평가 가이드 6-1, 같은 Validation 133장 기준)
+## 6. 개선 실험 (같은 Validation 133장 기준)
 
 모든 실험은 제공 `training/finetune.py`를 **고치지 않고 실행 옵션만** 바꿨다. 결과는 각각 다른 폴더에 저장해 E0(`artifacts/beans_resnet18`)를 덮어쓰지 않았다. 학습은 모두 프로젝트 `.venv`, GPU.
 
-| 실험 | 제공 코드 변경 | 실행 설정 | Best Epoch | Val Accuracy | Val Macro F1 | Val Recall (angular / rust / healthy) | 결론 |
+| 실험 | 스타터 코드 변경 | 실행 설정 | Best Epoch | Val Accuracy | Val Macro F1 | Val Recall (angular / rust / healthy) | 결론 |
 |---|---|---|---:|---:|---:|---|---|
-| E0 Head-only 기준선 | 없음 | `--freeze-backbone`, 3 Epoch, lr 2e-4 | 2 | 0.7669 | 0.764 | 0.75 / 0.6444 / 0.9091 | 기준선 (필수) |
+| E0 Head-only 기준선 | 없음 | `--freeze-backbone`, 3 Epoch, lr 2e-4 | 2 | 0.7669 | 0.764 | 0.75 / 0.6444 / 0.9091 | 기준선  |
 | E1 Head-only 10 Epoch | 없음 | `--freeze-backbone --epochs 10` → `artifacts/beans_resnet18_head10` | 8 | 0.8947 | 0.8953 | 0.8864 / 0.8667 / 0.9318 | E0 대비 +12.78%p |
 | E2 Full Fine-tuning | 없음 | 옵션 없음(전체 학습), `--epochs 5 --lr 0.00005` → `artifacts/beans_resnet18_full` | 4 | **0.985** | **0.985** | 1.0 / 0.9556 / 1.0 | E0 대비 +21.81%p, **최종 선정** |
 
@@ -154,7 +154,7 @@ python -m training.evaluate --model artifacts/beans_resnet18 --split val
 
 - E1: Backbone을 고정한 채 Epoch만 늘려도 Val이 0.7669 → 0.8947. E0는 3 Epoch에서 덜 학습된 상태였다 (Loss 0.71 → 10 Epoch 0.49). 8 Epoch 이후 Val이 0.8872, 0.8722로 내려가 더 늘려도 이득이 작다
 - E2: Backbone까지 학습하니 1 Epoch 만에 Val 0.9699. 녹병 Recall 0.6444 → 0.9556, 병든 잎을 healthy로 놓친 경우 11장 → 1장
-- E2는 학습률을 제공 기본값(2e-4)의 1/4인 5e-5로 낮췄다. 사전학습된 Backbone 가중치를 크게 망가뜨리지 않기 위해서다 (평가 가이드 6-1 예시와 같은 값)
+- E2는 학습률을 제공 기본값(2e-4)의 1/4인 5e-5로 낮췄다. 사전학습된 Backbone 가중치를 크게 망가뜨리지 않기 위해서다.
 - 세부 지표: [E1 Val](data/eval_beans_resnet18_head10_val.json), [E2 Val](data/eval_beans_resnet18_full_val.json), 학습 로그 [E1](evidence/train_log_e1_head10.txt) · [E2](evidence/train_log_e2_full.txt)
 
 ### 6-1. 최종 모델 선정과 Test 1회 평가
@@ -202,11 +202,11 @@ E2 Test 세부:
 2026-11-05T09:14:36+09:00	artifacts/beans_resnet18_full	review_rule features (CNN 점수+HSV, 규칙 확정 후)
 ```
 
-- 주의: 처음 02 방식 측정 때 E0로 Test 이미지 15장의 예측을 본 적이 있다 ([E-05](07_기능테스트_오류분석.md)). 이후 모델·설정 선택은 Validation만으로 했다.
+- 주의: 처음 전체 Docker 방식 측정 때 E0로 Test 이미지 15장의 예측을 본 적이 있다 ([E-05](07_기능테스트_오류분석.md)). 이후 모델·설정 선택은 Validation만으로 했다.
 
 ### 6-2. 서비스 모델 — E2로 전환
 
-평가 가이드 예시 경로는 `artifacts/beans_resnet18`(E0)이지만, Validation으로 고른 최종 모델을 서비스에 쓰기 위해 `.env`를 `MODEL_PATH=artifacts/beans_resnet18_full`로 바꾸고 FastAPI·Worker를 재시작했다. 코드 수정은 없다. 산출물 2~7의 서비스 실측·테스트·캡처는 **E2 기준**으로 다시 했다. E0로 먼저 같은 절차를 돌린 기록은 [evidence/service_e0](evidence/service_e0/)·[data/service_e0](data/service_e0/)에 그대로 보관했다 (가이드와 다른 점은 모델 경로 하나).
+기본 경로는 `artifacts/beans_resnet18`(E0)이지만, Validation으로 고른 최종 모델을 서비스에 쓰기 위해 `.env`를 `MODEL_PATH=artifacts/beans_resnet18_full`로 바꾸고 FastAPI·Worker를 재시작했다. 코드 수정은 없다. 문서 2~7의 서비스 실측·테스트·캡처는 **E2 기준**으로 다시 했다. E0로 먼저 같은 절차를 돌린 기록은 [evidence/service_e0](evidence/service_e0/)·[data/service_e0](data/service_e0/)에 그대로 보관했다 (가이드와 다른 점은 모델 경로 하나).
 
 같은 측정 스크립트(`scripts/bench_api.py`, 같은 Validation 12장, 조건별 5회)의 중앙값:
 
@@ -221,11 +221,11 @@ E2 Test 세부:
 
 구조가 같은 ResNet-18이라 추론 시간은 같은 수준이다. 측정 표본 12장의 예측 일치는 E0 6/12 → E2 12/12 (동작 확인용 표본이며 정확도 지표는 §6-1의 Test).
 
-### 6-3. CNN + 규칙 후처리 "확인 필요" 실험 (가이드 6-2·6-3, 실행)
+### 6-3. CNN + 규칙 후처리 "확인 필요" 실험 (실행)
 
 모델 라벨은 바꾸지 않고, 사람이 다시 봐야 할 사진에만 `review_required` 플래그를 붙이는 실험이다. **모델 성능(Accuracy)과 후처리 시스템 성능(보류율·자동 통과분 정확도)을 따로** 적는다. 코드: `scripts/review_rule.py` (추가 파일, 분석용 패키지는 `requirements-analysis.txt`의 OpenCV만, 서비스 API에는 넣지 않음).
 
-**OpenCV 특징 (교과 9 방식):** BGR→HSV → 녹색 `inRange`(H 33~90, S·V ≥ 40) → Opening → 큰 외곽선을 채워 잎 마스크 → 잎 안의 녹색이 아닌 픽셀 = 병반 후보 → Opening → `병반 후보 면적비 = 병반 픽셀 / 잎 픽셀`. 예시: [figures/hsv_examples](figures/hsv_examples/) (빨강 = 병반 후보, 하늘색 = 잎 경계).
+**OpenCV 특징:** BGR→HSV → 녹색 `inRange`(H 33~90, S·V ≥ 40) → Opening → 큰 외곽선을 채워 잎 마스크 → 잎 안의 녹색이 아닌 픽셀 = 병반 후보 → Opening → `병반 후보 면적비 = 병반 픽셀 / 잎 픽셀`. 예시: [figures/hsv_examples](figures/hsv_examples/) (빨강 = 병반 후보, 하늘색 = 잎 경계).
 
 **기준 정하는 순서 (누출 방지):**
 1. 면적비 기준: **Train** 1,034장 중 healthy 사진의 95백분위 = 0.1006
@@ -247,7 +247,7 @@ E2 Test 세부:
 
 ## 7. 결과 판정과 한계
 
-- 완료: 제공 코드로 Head-only Fine-tuning(필수) 실행, 3클래스 모델 생성, 서비스에서 이 모델 사용 확인
+- 완료: 스타터 코드로 Head-only Fine-tuning 실행, 3클래스 모델 생성, 서비스에서 이 모델 사용 확인
 - 개선: 실행 옵션만 바꾼 Full Fine-tuning(E2)이 Validation 0.985, Test 0.9766로 가장 좋음 (E0 Test 0.7188)
 - 후처리: CNN 점수 < 0.9 보류 규칙으로 Test 자동 통과분 정확도 0.9909 (보류율 14.1%), HSV 면적비 규칙은 효과 없음 (§6-3)
 - 한계: 실험마다 학습 1회(seed 42 하나), 거의 같은 사진 중복은 미점검, Test 128장은 작은 표본이라 1장 = 0.78%p

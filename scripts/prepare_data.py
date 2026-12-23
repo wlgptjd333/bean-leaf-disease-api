@@ -1,10 +1,10 @@
-"""beans 데이터를 받아 원본은 beans_source/에 보존하고, 제공 코드용 dataset/에 배치한다. (제공 코드 아님 — 추가 스크립트)
+"""beans 데이터를 받아 원본은 beans_source/에 보존하고, 기반 코드용 dataset/에 배치한다. (기반 코드 아님 — 추가 스크립트)
 
 사용 (프로젝트 루트에서):
   python scripts/prepare_data.py --download     # Hugging Face에서 zip 3개를 받아서 배치
   python scripts/prepare_data.py                # beans_source/zips/에 zip이 이미 있을 때
 
-- 원본 폴더 validation → 코드 폴더 dataset/val (제공 finetune.py가 val을 읽음)
+- 원본 폴더 validation → 코드 폴더 dataset/val (finetune.py가 val을 읽음)
 - 이미지가 아닌 파일(.DS_Store 등)은 건너뛰고 목록을 남김
 - 클래스별 장수와 SHA-256 중복·split 간 누출을 검사해 reports/data/dataset_check.json에 저장
 """

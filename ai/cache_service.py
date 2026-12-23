@@ -14,7 +14,7 @@ def get_redis():
 
 
 def classify_with_cache(image_bytes: bytes) -> dict:
-    """Redis 장애 시에도 모델 추론을 진행하는 실습용 캐시 폴백."""
+    """Redis 장애 시에도 모델 추론을 진행하는 캐시 폴백."""
     key = cache_key(image_bytes)
     try:
         saved = get_redis().get(key)

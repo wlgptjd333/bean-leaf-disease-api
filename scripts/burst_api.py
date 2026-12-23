@@ -1,4 +1,4 @@
-"""사진 10장을 한꺼번에 보낼 때 동기·비동기 비교 (제공 코드 아님 — 추가 스크립트)
+"""사진 10장을 한꺼번에 보낼 때 동기·비동기 비교 (기반 코드 아님 — 추가 스크립트)
 
   python scripts/burst_api.py --repeat 3
 
@@ -8,7 +8,7 @@
 - 동기: 10번째 결과까지 받은 시간 / 비동기: 10장 모두 202 받은 시간 + 10장 모두 done 확인 시간
 
 공정 비교: 매 실행 전에 Redis 캐시 DB 1을 비워 10장 모두 MISS, 네 조건 모두 같은 Validation 10장.
-Worker 설정은 제공 명령 그대로 (--pool=solo --concurrency=1, 한 번에 1개 처리).
+Worker 설정은 기본 명령 그대로 (--pool=solo --concurrency=1, 한 번에 1개 처리).
 결과: reports/data/burst_10.csv (요청별), reports/data/burst_10_summary.json
 """
 import argparse

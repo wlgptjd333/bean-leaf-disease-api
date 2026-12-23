@@ -3,7 +3,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from .config import BASE_DIR
 
-router = APIRouter(tags=["실습 화면"])
+router = APIRouter(tags=["웹 화면"])
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 @router.get("/", include_in_schema=False)

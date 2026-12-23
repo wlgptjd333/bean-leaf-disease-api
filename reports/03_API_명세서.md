@@ -1,4 +1,4 @@
-# 산출물 3. API 명세서
+# 3. API 명세서
 
 기준 주소 `http://127.0.0.1:8000` (FastAPI, `.venv`). 업로드는 `multipart/form-data`, 필드명 `image`. 한도 5MB(`MAX_UPLOAD_BYTES`), 형식 JPEG·PNG·WEBP, 최대 1,200만 픽셀.
 

@@ -11,7 +11,7 @@ total 43732
 # SHA-256
 c4ba88e15fa7a0a3c891ad92dc1901e4e022ebdc801f262e1056a9481c7d710e  artifacts/beans_resnet18/model.safetensors
 c4ba88e15fa7a0a3c891ad92dc1901e4e022ebdc801f262e1056a9481c7d710e  artifacts/_old_class_venv_beans_resnet18/model.safetensors
-→ 수업용 venv로 먼저 학습했던 모델(_old_class_venv_…)과 비트 단위로 같음 (seed 42 고정, 같은 패키지 버전)
+→ 다른 프로젝트 venv로 먼저 학습했던 모델(_old_class_venv_…)과 비트 단위로 같음 (seed 42 고정, 같은 패키지 버전)
 
 # 설치 패키지 (uv pip freeze)
 amqp==5.4.2

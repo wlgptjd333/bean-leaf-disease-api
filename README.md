@@ -79,7 +79,7 @@ flowchart TB
 ## 모델 개선
 
 > [!IMPORTANT]
-> 스타터 코드는 고치지 않고 **실행 옵션만** 바꿨습니다. 모델은 **Validation으로만** 골랐고, 선정 기록을 커밋한 뒤 Test를 한 번 봤습니다 (`reports/data/test_runs.log`).
+> 스타터 코드는 고치지 않고 **실행 옵션만** 바꿨습니다. 모델은 **Validation으로만** 골랐고, 선정 기록을 커밋한 뒤 Test 정확도를 한 번 계산했습니다 (`reports/data/test_runs.log`).
 
 | 실험 | 학습 범위 | 설정 | 저장된 Epoch | Val 정확도 | Test 정확도 |
 |---|---|---|:---:|:---:|:---:|

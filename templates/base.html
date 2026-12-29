@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}콩잎 병 분류{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2323683f'/%3E%3Cpath d='M34 8c18 10 22 24 14 38-4 6-10 8-18 11C18 50 11 42 13 29 15 19 23 11 34 8Z' fill='%23a6d163'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
 </head>
 <body>
@@ -14,7 +15,9 @@
   <main>
   {% block content %}{% endblock %}
   <div class="bench">
-   <figure class="photo"><img id="preview" alt="고른 잎 사진" hidden><span id="photo-empty">잎 사진이 여기에 보입니다</span></figure>
+   <figure class="photo"><img id="preview" alt="고른 잎 사진" hidden><div id="photo-empty"><svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="rotate(16 180 120)"><path d="M180 8c84 34 112 96 84 150-16 32-50 56-84 78-34-22-68-46-84-78C68 104 96 42 180 8Z" fill="#a6d163"/>
+<g fill="none" stroke="#5e9a3c" stroke-width="5" stroke-linecap="round"><path d="M180 14v222M180 72l46-24M180 72l-46-24M180 116l74-34M180 116l-74-34M180 160l78-32M180 160l-78-32M180 200l50-24M180 200l-50-24"/></g>
+<g fill="#8a4b1f"><path d="m204 88 26-10 8 16-18 14-14-6ZM126 122l20 8 4 18-20 6-14-18ZM198 142l16-6 12 14-16 14-14-6Z"/></g></g></svg></div></figure>
    <section aria-label="분석 결과">
     <p id="state" class="state" role="status">잎 사진을 고르세요.</p>
     <div id="answer" hidden><p id="answer-name" class="answer"></p><dl id="odds" class="odds"></dl><p id="times" class="times"></p></div>

@@ -11,7 +11,7 @@ $("image").onchange = () => {
   $("preview").hidden = false;
   $("photo-empty").hidden = true;
   $("answer").hidden = true;
-  setState("사진을 골랐습니다. 분석을 시작하세요.");
+  setState("사진을 골랐습니다.");
 };
 
 function setState(text, failed = false) {
@@ -35,12 +35,14 @@ function element(tag, text) {
 function showResult(data) {
   $("output").textContent = JSON.stringify(data, null, 2);
   $("answer").hidden = !data.top1;
+  $("answer").dataset.leaf = data.top1?.label ?? "";
   if (!data.top1) return;
   const name = $("answer-name");
   name.replaceChildren(LEAF_KO[data.top1.label] ?? data.top1.label);
   name.append(element("small", data.top1.label));
   $("odds").replaceChildren(...(data.all ?? [data.top1]).map((item) => {
     const row = element("div");
+    row.dataset.leaf = item.label;
     const bar = element("i");
     bar.style.setProperty("--p", percent(item.score));
     row.append(element("dt", LEAF_KO[item.label] ?? item.label), element("dd", percent(item.score)), bar);

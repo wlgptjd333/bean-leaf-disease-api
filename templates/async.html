@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}비동기 분류 · 콩잎 병 분류{% endblock %}
 {% block content %}
-<h1>작업 번호를 먼저 받고, 결과는 나중에 확인합니다</h1>
-<p class="lead">추론은 워커가 맡습니다. 요청이 몰려도 접수는 바로 끝납니다.</p>
+<h1>콩잎 병 찾기</h1>
+<p class="lead">접수부터 하고 결과는 뒤에 받습니다.</p>
 <div class="controls">
  <input id="image" type="file" accept="image/jpeg,image/png,image/webp" aria-label="잎 사진">
- <button id="send" type="button">Celery 작업 등록</button><button id="cancel" class="plain" type="button">상태조회 중지</button>
+ <button id="send" type="button">접수하기</button><button id="cancel" class="plain" type="button">그만 확인하기</button>
 </div>
 {% endblock %}
 {% block script %}

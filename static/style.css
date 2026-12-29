@@ -1,39 +1,43 @@
-/* 사진이 가장 크고, 결과는 병 이름 하나와 세 가지 확률만 먼저 보인다. 원본 응답은 접어 둔다. */
-:root { --bg: #fff; --sunk: #eff2ee; --text: #18201a; --muted: #566058; --line: #d5dbd4; --field: #869087; --leaf: #2e6b3a; --bad: #a92c1f; }
+/* 사진이 가장 크고, 결과는 병 이름과 확률만 먼저 보인다. 원본 응답은 접어 둔다.
+   색은 잎의 상태다: 초록 = 건강한 잎, 갈색 = 모무늬병, 주황 = 녹병 */
+:root { --bg: #f4f6ea; --sunk: #e4e9d3; --text: #1b2413; --muted: #55604a; --line: #d2d9bf; --field: #7f8b70; --leaf: #23683f; --spot: #8a4b1f; --rust: #b8480f; --bad: #a92c1f; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
 a { color: inherit; text-underline-offset: 4px; }
 :focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
 [hidden] { display: none !important; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px 64px; }
-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; border-bottom: 1px solid var(--text); }
+header { display: flex;  flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; }
 header strong { padding: 18px 0; font-size: 17px; }
 nav { display: flex; gap: 26px; }
 nav a { display: flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--muted); }
 nav a:hover { color: var(--text); }
 nav a[aria-current=page] { color: var(--text); font-weight: 700; box-shadow: inset 0 -3px 0 var(--leaf); }
-h1 { margin: 40px 0 8px; font-size: 32px; line-height: 1.25; letter-spacing: -.025em; text-wrap: balance; }
+h1 { margin: 36px 0 6px; font-size: 44px; font-weight: 800; line-height: 1.25; letter-spacing: -.025em; text-wrap: balance; }
 .lead { margin: 0 0 28px; max-width: 62ch; color: var(--muted); }
 .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
-input[type=file] { flex: 1 1 280px; min-width: 0; min-height: 46px; padding: 6px; border: 1px solid var(--field); border-radius: 3px; background: var(--bg); font: inherit; font-size: 15px; }
-input[type=file]::file-selector-button { min-height: 32px; margin-right: 12px; padding: 0 14px; border: 0; background: var(--sunk); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
-button { min-height: 46px; padding: 0 22px; border: 1px solid var(--text); border-radius: 3px; background: var(--text); color: #fff; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
+input[type=file] { flex: 1 1 280px; min-width: 0; min-height: 46px; padding: 6px; border: 1px solid var(--field); border-radius: 12px; background: #fff; font: inherit; font-size: 15px; }
+input[type=file]::file-selector-button { min-height: 32px; margin-right: 12px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--sunk); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+button { min-height: 46px; padding: 0 24px; border: 1px solid var(--text); border-radius: 12px; background: var(--text); color: #fff; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
 button:hover { background: #36423a; }
 button.plain { background: none; color: var(--text); border-color: var(--field); font-weight: 600; }
 button:disabled { opacity: .5; cursor: wait; }
 .bench { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: start; }
-.photo { display: grid; place-items: center; min-height: 380px; margin: 0; background: var(--sunk); color: var(--muted); }
+.photo { display: grid; place-items: center; min-height: 420px; margin: 0; overflow: hidden; border-radius: 20px; background: var(--leaf); }
+.photo svg { display: block; width: 560px; max-width: 100%; height: auto; margin: 0 auto; }
 .photo img { display: block; width: 100%; max-height: 560px; object-fit: contain; }
 .state { margin: 0 0 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .state.failed { color: var(--bad); font-weight: 600; }
-.answer { margin: 0 0 24px; font-size: 40px; font-weight: 800; line-height: 1.15; letter-spacing: -.03em; }
+.answer { margin: 0 0 24px; font-size: 56px; font-weight: 800; line-height: 1.15; letter-spacing: -.03em; }
 .answer small { display: block; margin-top: 6px; font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+[data-leaf] { --tone: var(--leaf); } [data-leaf=angular_leaf_spot] { --tone: var(--spot); } [data-leaf=bean_rust] { --tone: var(--rust); }
+.answer { color: var(--tone); }
 .odds { margin: 0; }
 .odds div { display: grid; grid-template-columns: 1fr auto; padding: 10px 0; }
 .odds dt { font-weight: 600; } .odds dd { margin: 0; font-variant-numeric: tabular-nums; }
-.odds i { grid-column: 1 / -1; height: 10px; margin-top: 6px; background: linear-gradient(var(--leaf), var(--leaf)) 0 / var(--p) 100% no-repeat var(--sunk); }
+.odds i { grid-column: 1 / -1; height: 14px; margin-top: 6px; border-radius: 7px; background: linear-gradient(var(--tone), var(--tone)) 0 / var(--p) 100% no-repeat var(--sunk); }
 .times { margin: 18px 0 0; color: var(--muted); font-size: 15px; }
-details { margin-top: 24px; border-top: 1px solid var(--line); }
+details { margin-top: 24px; border-top: 1px solid var(--line); } #answer[hidden] + details { margin-top: 0; border-top: 0; }
 summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--muted); }
 pre { margin: 0; padding: 16px; background: var(--sunk); font: 13px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
 @media (max-width: 760px) { .wrap { padding: 0 16px 48px; } h1 { font-size: 26px; margin-top: 28px; } .bench { grid-template-columns: 1fr; gap: 24px; } .photo { min-height: 240px; } .answer { font-size: 34px; } input[type=file] { flex-basis: 100%; } button { flex: 1; } }

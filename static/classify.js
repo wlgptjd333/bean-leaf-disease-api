@@ -11,7 +11,7 @@ $("image").onchange = () => {
   $("preview").hidden = false;
   $("photo-empty").hidden = true;
   $("answer").hidden = true;
-  setState("사진을 골랐습니다.");
+  setState("사진 선택 완료");
 };
 
 function setState(text, failed = false) {
@@ -21,7 +21,7 @@ function setState(text, failed = false) {
 
 function pickedFile() {
   const file = $("image").files[0];
-  if (!file) setState("먼저 잎 사진을 고르세요.", true);
+  if (!file) setState("잎 사진 먼저 선택", true);
   return file;
 }
 

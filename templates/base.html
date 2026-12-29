@@ -3,15 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Vision AI 분류 실습{% endblock %}</title>
+  <title>{% block title %}콩잎 병 분류{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
 </head>
 <body>
- <main class="wrap">
-  <header><h1>ResNet-18 이미지 분류 실습</h1>
-   <nav><a href="/vision/sync/">동기</a> · <a href="/vision/async/">비동기</a> · <a href="/docs">Swagger UI</a></nav>
+ <div class="wrap">
+  <header><strong>콩잎 병 분류</strong>
+   <nav aria-label="주 메뉴"><a href="/vision/sync/" {% if request.url.path == "/vision/sync/" %}aria-current="page"{% endif %}>동기</a><a href="/vision/async/" {% if request.url.path == "/vision/async/" %}aria-current="page"{% endif %}>비동기</a><a href="/docs">API 문서</a></nav>
   </header>
+  <main>
   {% block content %}{% endblock %}
- </main>
+  <div class="bench">
+   <figure class="photo"><img id="preview" alt="고른 잎 사진" hidden><span id="photo-empty">잎 사진이 여기에 보입니다</span></figure>
+   <section aria-label="분석 결과">
+    <p id="state" class="state" role="status">잎 사진을 고르세요.</p>
+    <div id="answer" hidden><p id="answer-name" class="answer"></p><dl id="odds" class="odds"></dl><p id="times" class="times"></p></div>
+    <details><summary>응답 원문 (JSON)</summary><pre id="output">{}</pre></details>
+   </section>
+  </div>
+  </main>
+ </div>
+ <script src="{{ url_for('static', path='/classify.js') }}"></script>
+ {% block script %}{% endblock %}
 </body>
 </html>

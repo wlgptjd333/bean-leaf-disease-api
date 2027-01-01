@@ -1,0 +1,22 @@
+# push · PR 마다 테스트를 돌린다. 테스트는 가짜 모델과 임시 SQLite 를 쓰므로 torch 는 뺀다
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: grep -vE '^(torch|torchvision)' requirements.txt > ci.txt && pip install -r ci.txt
+      - run: python -m pytest -q

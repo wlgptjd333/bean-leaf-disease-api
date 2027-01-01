@@ -1,6 +1,6 @@
 # 콩잎 질병 분류
 
-콩잎 사진을 **각진잎반점병 · 녹병 · 정상**으로 나누는 ResNet-18 모델을 개선하고, 동기 · 비동기 서빙을 측정해 비교한 프로젝트입니다.
+콩잎 사진을 **각진잎반점병 · 녹병 · 정상**으로 나누는 ResNet-18 모델. 동기 · 비동기 서빙 비교까지.
 
 ![PyTorch](https://img.shields.io/badge/PyTorch-ResNet--18-555?style=flat-square&logo=pytorch&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-555?style=flat-square&logo=fastapi&logoColor=white)
@@ -14,7 +14,7 @@
 
 [모델과 서비스](#모델과-서비스) · [모델 개선](#모델-개선) · [서빙 측정](#서빙-측정) · [검증과 한계](#검증과-한계) · [문서](#문서) · [실행](#실행)
 
-<sub>API와 화면은 제공된 스타터 코드를 그대로 썼습니다. 직접 한 일은 학습 실험과 평가, 규칙 결합 실험, 성능 측정, 장애 시험입니다. 파일별 구분은 <a href="#코드-출처">코드 출처</a>에 있습니다.</sub>
+<sub>API는 제공된 스타터 코드 그대로, 화면은 디자인만 수정. 직접 한 일은 학습 실험과 평가, 규칙 결합 실험, 성능 측정, 장애 시험. 파일별 구분은 <a href="#코드-출처">코드 출처</a>에 있다.</sub>
 
 ---
 
@@ -22,7 +22,7 @@
 
 ### 모델 — 사전학습 ResNet-18의 출력층만 3클래스로 교체
 
-ImageNet(약 128만 장, 1,000클래스)으로 학습된 [`microsoft/resnet-18`](https://huggingface.co/microsoft/resnet-18)을 가져와, 마지막 층 `Linear(512→1000)`을 떼고 **`Linear(512→3)`** 을 새로 붙인 뒤 콩잎 사진으로 미세조정했습니다.
+ImageNet(약 128만 장, 1,000클래스)으로 학습된 [`microsoft/resnet-18`](https://huggingface.co/microsoft/resnet-18)을 가져와, 마지막 층 `Linear(512→1000)`을 떼고 **`Linear(512→3)`** 을 새로 붙인 뒤 콩잎 사진으로 미세조정했다.
 
 ```mermaid
 flowchart LR
@@ -79,7 +79,7 @@ flowchart TB
 ## 모델 개선
 
 > [!IMPORTANT]
-> 스타터 코드는 고치지 않고 **실행 옵션만** 바꿨습니다. 모델은 **Validation으로만** 골랐고, 선정 기록을 커밋한 뒤 Test 정확도를 한 번 계산했습니다 (`reports/data/test_runs.log`).
+> 스타터 코드는 고치지 않고 **실행 옵션만** 바꿨다. 모델은 **Validation으로만** 골랐고, 선정 기록을 커밋한 뒤 Test 정확도를 한 번 계산했다 (`reports/data/test_runs.log`).
 
 | 실험 | 학습 범위 | 설정 | 저장된 Epoch | Val 정확도 | Test 정확도 |
 |---|---|---|:---:|:---:|:---:|
@@ -109,7 +109,7 @@ flowchart TB
 
 <p align="center"><img src="reports/figures/val_accuracy_experiments.svg" alt="실험별 Validation 정확도" width="720"/></p>
 
-**왜 Full이 좋아졌나** — Head-only는 백본이 고정돼 같은 사진에서 늘 같은 특징이 나오고, ImageNet용 특징으로는 **녹병이 잘 갈리지 않았습니다** (E0: 녹병 45장 중 16장을 반점병 8 · 정상 8로 오판). Full은 백본 가중치까지 낮은 학습률로 조정해 특징 자체가 콩잎 병반에 맞춰졌습니다.
+**왜 Full이 좋아졌나** — Head-only는 백본이 고정돼 같은 사진에서 늘 같은 특징이 나오고, ImageNet용 특징으로는 **녹병이 잘 갈리지 않았다** (E0: 녹병 45장 중 16장을 반점병 8 · 정상 8로 오판). Full은 백본 가중치까지 낮은 학습률로 조정해 특징 자체가 콩잎 병반에 맞춰졌다.
 
 | 클래스별 Recall (Val) | E0 | E1 | E2 |
 |---|:---:|:---:|:---:|
@@ -127,7 +127,7 @@ flowchart TB
 | **확신도 보류 규칙** | E2 점수 **< 0.9** 이면 "사람 확인 필요" | Test **14.1% 보류**, 오답 3장 중 2장 걸러냄, 나머지 **99.1%** 정확 |
 
 > [!NOTE]
-> 보류 규칙은 라벨을 바꾸지 않고 확인할 사진만 표시합니다. 모델 정확도(0.9766)와 규칙 성능을 따로 보고했으며, 서비스 API에는 넣지 않았습니다 (미구현 제안: `review_required` 필드, Grad-CAM, ROI 분할 — [기술보고서](reports/08_최종기술보고서.md)).
+> 보류 규칙은 라벨을 바꾸지 않고 확인할 사진만 표시한다. 모델 정확도(0.9766)와 규칙 성능을 따로 보고했으며, 서비스 API에는 넣지 않았다 (미구현 제안: `review_required` 필드, Grad-CAM, ROI 분할 — [기술보고서](reports/08_최종기술보고서.md)).
 
 ---
 
@@ -153,7 +153,7 @@ flowchart TB
 | 동시 · 비동기 | 75.3 (접수) | 485.8 |
 
 > [!NOTE]
-> **비동기는 모델을 빠르게 하지 않습니다.** 접수와 처리를 나눠 웹 서버를 빨리 풀어 줄 뿐이고, 이 설정(Worker 1개)에서는 최종 결과 시간이 비슷하거나 늦습니다. 동시 요청에서 동기가 빨랐던 건 FastAPI 스레드풀이 여러 요청을 같이 처리한 반면 Worker는 1개였기 때문입니다.
+> **비동기는 모델을 빠르게 하지 않는다.** 접수와 처리를 나눠 웹 서버를 빨리 풀어 줄 뿐이고, 이 설정(Worker 1개)에서는 최종 결과 시간이 비슷하거나 늦다. 동시 요청에서 동기가 빨랐던 건 FastAPI 스레드풀이 여러 요청을 같이 처리한 반면 Worker는 1개였기 때문이다.
 
 ---
 
@@ -252,7 +252,7 @@ uv pip install -r requirements.txt   # 규칙 실험은 requirements-analysis.tx
 python scripts/prepare_data.py --download
 ```
 
-Hugging Face `train` / `validation` / `test` zip을 `beans_source/`에 보존하고 `dataset/{train,val,test}/<클래스>/`에 배치합니다 (원본 `validation` → `dataset/val`). 장수·SHA-256 중복 검사: `reports/data/dataset_check.json`.
+Hugging Face `train` / `validation` / `test` zip을 `beans_source/`에 보존하고 `dataset/{train,val,test}/<클래스>/`에 배치한다 (원본 `validation` → `dataset/val`). 장수·SHA-256 중복 검사: `reports/data/dataset_check.json`.
 
 ### 학습 · 평가
 
@@ -263,7 +263,7 @@ python -m training.finetune --data dataset --output artifacts/beans_resnet18_ful
 python -m training.evaluate --model artifacts/beans_resnet18_full --split val
 ```
 
-`training/evaluate.py`(추가)는 클래스별 Precision·Recall·혼동행렬을 계산합니다. Test는 `--split test --final`로만 실행되며 `reports/data/test_runs.log`에 기록됩니다.
+`training/evaluate.py`(추가)는 클래스별 Precision·Recall·혼동행렬을 계산한다. Test는 `--split test --final`로만 실행되며 `reports/data/test_runs.log`에 기록된다.
 
 ### 구동 (기본 방식)
 
@@ -310,6 +310,6 @@ uvicorn main:app --host 127.0.0.1 --port 8000
 
 ## 코드 출처
 
-`ai/`, `training/finetune.py`, `templates/`, `static/`, `main.py`, `tests/test_api.py`, `requirements.txt`, `compose.yaml`, `Dockerfile`, `.env.example`, `.gitignore`는 **제공된 스타터 코드 그대로**입니다 (`.gitignore`에 `beans_source/`만 추가). 이 저장소에서 추가한 것: `training/evaluate.py`, `scripts/`, `reports/`, `requirements-analysis.txt`.
+`ai/`, `training/finetune.py`, `main.py`, `tests/test_api.py`, `requirements.txt`, `compose.yaml`, `Dockerfile`, `.env.example`, `.gitignore`는 **제공된 스타터 코드 그대로**다 (`.gitignore`에 `beans_source/`만 추가). `templates/`, `static/`은 스타터 코드에서 디자인과 문구만 고쳤다. 이 저장소에서 추가한 것: `training/evaluate.py`, `scripts/`, `reports/`, `requirements-analysis.txt`.
 
-Git 제외: `.venv/`, `.env`, `dataset/`, `beans_source/`, `artifacts/` 모델, `media/jobs/` 업로드 파일. `compose.yaml`의 DB 비밀번호는 로컬 전용 기본값입니다.
+Git 제외: `.venv/`, `.env`, `dataset/`, `beans_source/`, `artifacts/` 모델, `media/jobs/` 업로드 파일. `compose.yaml`의 DB 비밀번호는 로컬 전용 기본값이다.
